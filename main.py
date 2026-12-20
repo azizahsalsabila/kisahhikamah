@@ -111,9 +111,11 @@ def generate_video():
         video_parts.append(part_path)
 
     # Join all scenes
-    with open("segments/list.txt", "w", encoding="utf-8") as f:
-        for part in video_parts:
-            f.write(f"file '{part}'\n")
+    
+with open("segments/list.txt", "w", encoding="utf-8") as f:
+    for part in video_parts:
+        f.write(f"file '{os.path.abspath(part)}'\n")
+
 
     subprocess.run([
         "ffmpeg", "-y",
