@@ -11,16 +11,14 @@ OUTPUT = "kisah_hikmah.mp4"
 
 CERITA = [
     "Pernahkah kamu merasa lelah dengan kehidupan?",
-    "Kamu sudah berusaha, berdoa, dan bersabar. Namun, terkadang keadaan tidak berjalan sesuai harapan.",
+    "Kamu sudah berusaha, berdoa, dan bersabar. Namun terkadang keadaan tidak berjalan sesuai harapan.",
     "Ada air mata yang tidak diketahui siapa pun. Ada doa yang hanya kamu dan Allah yang tahu.",
-    "Tapi jangan pernah menyerah. Allah berfirman dalam Surah Al-Baqarah ayat 286 bahwa Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.",
-    "Mungkin hari ini kamu belum mendapatkan apa yang kamu inginkan. Namun, jangan berhenti percaya kepada Allah.",
+    "Allah berfirman dalam Surah Al-Baqarah ayat 286 bahwa Allah tidak membebani seseorang melainkan sesuai dengan kesanggupannya.",
+    "Mungkin hari ini kamu belum mendapatkan apa yang kamu inginkan. Namun jangan berhenti percaya kepada Allah.",
     "Teruslah berusaha. Perbaiki shalatmu. Perbanyak doamu. Dan serahkan hasilnya kepada Allah.",
-    "Ingatlah, tidak semua yang tertunda berarti ditolak. Tetaplah berprasangka baik kepada Allah.",
-    "Semoga Allah menguatkan hati kita, melapangkan rezeki kita, dan memberikan ketenangan dalam setiap langkah kehidupan. Aamiin."
+    "Tidak semua yang tertunda berarti ditolak. Tetaplah berprasangka baik kepada Allah.",
+    "Semoga Allah menguatkan hati kita, melapangkan rezeki kita, dan memberikan ketenangan dalam kehidupan. Aamiin."
 ]
-
-os.makedirs("segments", exist_ok=True)
 
 def get_font(size):
     font_path = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -30,7 +28,6 @@ def create_image(text, index):
     img = Image.new("RGB", (WIDTH, HEIGHT), "#101827")
     draw = ImageDraw.Draw(img)
 
-    # Background gradient
     for y in range(HEIGHT):
         ratio = y / HEIGHT
         r = int(12 + ratio * 18)
@@ -76,6 +73,8 @@ def create_image(text, index):
     img.save(f"segments/image_{index}.png")
 
 def generate_video():
+    os.makedirs("segments", exist_ok=True)
+
     video_parts = []
 
     for i, sentence in enumerate(CERITA):
@@ -83,16 +82,13 @@ def generate_video():
         image_path = f"segments/image_{i}.png"
         part_path = f"segments/part_{i}.mp4"
 
-        print(f"Membuat scene {i + 1}...")
+        print(f"Membuat scene {i + 1}/{len(CERITA)}")
 
-        # Generate voice narration
         tts = gTTS(text=sentence, lang="id")
         tts.save(audio_path)
 
-        # Generate visual
         create_image(sentence, i)
 
-        # Render video segment
         subprocess.run([
             "ffmpeg", "-y",
             "-loop", "1",
@@ -108,20 +104,21 @@ def generate_video():
             part_path
         ], check=True)
 
-        video_parts.append(part_path)
+        video_parts.append(os.path.abspath(part_path))
 
-    # Join all scenes
-    
-with open("segments/list.txt", "w", encoding="utf-8") as f:
-    for part in video_parts:
-        f.write(f"file '{os.path.abspath(part)}'\n")
+    list_path = os.path.abspath("segments/list.txt")
 
+    with open(list_path, "w", encoding="utf-8") as f:
+        for part in video_parts:
+            f.write(f"file '{part}'\n")
+
+    print("Menggabungkan seluruh scene...")
 
     subprocess.run([
         "ffmpeg", "-y",
         "-f", "concat",
         "-safe", "0",
-        "-i", "segments/list.txt",
+        "-i", list_path,
         "-c", "copy",
         OUTPUT
     ], check=True)
@@ -130,3 +127,4 @@ with open("segments/list.txt", "w", encoding="utf-8") as f:
 
 if __name__ == "__main__":
     generate_video()
+
